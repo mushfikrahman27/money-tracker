@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcane | Mindful Finance</title>
+    <meta name="description"
+        content="A quiet, intelligent companion for your financial journey. Build awareness, not stress.">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Ambient Background -->
+        <div class="ambient-glow"></div>
+        <div id="toast-container" class="toast-container"></div>
+
+        <header class="main-header">
+            <div class="brand">
+                <span class="logo-dot"></span>
+                <h1 data-i18n="brand">Arcane</h1>
+            </div>
+            <nav class="header-actions">
+                <div class="language-selector">
+                    <button class="lang-btn active" data-lang="en">EN</button>
+                    <span class="lang-divider">|</span>
+                    <button class="lang-btn" data-lang="bn">বাং</button>
+                </div>
+                <div class="user-status hidden" id="header-user-status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text"><span data-i18n="greeting">Hi</span>, <span
+                            id="user-display-name">Guest</span></span>
+                </div>
+                <button id="menu-toggle-btn" class="menu-toggle-btn hidden">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x221" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </nav>
+        </header>
+
+        <main id="app-shell">
+            <!-- 1️⃣ Auth Page (Login / Signup) -->
+            <section id="page-1" class="page-step auth-page">
+                <!-- Background orb -->
+                <div class="auth-bg-orb"></div>
+
+                <!-- Left branding column (desktop only) -->
+                <div class="auth-branding">
+                    <div class="auth-brand-logo">
+                        <span class="logo-dot-lg"></span>
+                        <span class="auth-brand-name" data-i18n="brand">Arcane</span>
+                    </div>
+                    <p class="auth-brand-tagline" data-i18n="hero_subtitle">Track your income and expenses in one simple
+                        place.</p>
+                    <div class="auth-brand-badges">
+                        <span class="auth-badge">🔐 <span data-i18n="data_safe">Your data is saved on this
+                                device.</span></span>
+                    </div>
+                </div>
+
+                <!-- Auth card (centered desktop / bottom-sheet mobile) -->
+                <div class="auth-card" id="auth-card">
+                    <!-- Migration Banner (hidden by default) -->
+                    <div id="migration-banner" class="migration-banner hidden">
+                        <span>📦</span>
+                        <p data-i18n="migration_prompt">We found existing data on this device. Import it into your new
+                            account?</p>
+                        <div class="migration-actions">
+                            <button id="btn-migrate" class="migration-btn-yes" data-i18n="btn_migrate">Import
+                                Data</button>
+                            <button id="btn-dismiss-migration" class="migration-btn-no"
+                                data-i18n="btn_clear">Skip</button>
+                        </div>
+                    </div>
+
+                    <!-- LOGIN PANEL -->
+                    <div id="auth-login-panel" class="auth-panel active-panel">
+                        <div class="auth-card-header">
+                            <h2 class="auth-title" data-i18n="sign_in">Sign In</h2>
+                            <p class="auth-subtitle" data-i18n="auth_login_desc">Welcome back. Sign in to continue.</p>
+                        </div>
+                        <form id="login-form" class="auth-form" novalidate>
+                            <div class="auth-form-group">
+                                <label for="login-username" data-i18n="username">Username</label>
+                                <input type="text" id="login-username" autocomplete="username"
+                                    data-i18n-placeholder="placeholder_username" placeholder="Enter your username"
+                                    required>
+                            </div>
+                            <div class="auth-form-group">
+                                <label for="login-password" data-i18n="password">Password</label>
+                                <div class="password-wrapper">
+                                    <input type="password" id="login-password" autocomplete="current-password"
+                                        placeholder="••••••••" required>
+                                    <button type="button" class="toggle-password" data-target="login-password"
+                                        aria-label="Toggle password visibility">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="login-error" class="auth-error hidden"></p>
+                            <button type="submit" id="login-submit-btn" class="auth-submit-btn">
+                                <span data-i18n="sign_in">Sign In</span>
+                                <span class="btn-spinner hidden"></span>
+                            </button>
+                        </form>
+                        <div class="auth-switch">
+                            <span data-i18n="no_account">Don't have an account?</span>
+                            <button id="switch-to-signup" class="auth-link" data-i18n="create_account_link">Create
+                                one</button>
+                        </div>
+                        <div class="auth-guest-divider">
+                            <span>or</span>
+                        </div>
+                        <button id="continue-as-guest" class="auth-guest-btn" data-i18n="guest_login_secondary">Continue
+                            as Guest</button>
+                    </div>
+
+                    <!-- SIGNUP PANEL -->
+                    <div id="auth-signup-panel" class="auth-panel">
+                        <div class="auth-card-header">
+                            <h2 class="auth-title" data-i18n="create_account">Create Account</h2>
+                            <p class="auth-subtitle" data-i18n="account_desc">Join Arcane. Your data stays on your
+                                device.</p>
+                        </div>
+                        <form id="signup-form" class="auth-form" novalidate>
+                            <div class="auth-form-group">
+                                <label for="signup-username" data-i18n="username">Username</label>
+                                <input type="text" id="signup-username" autocomplete="username"
+                                    data-i18n-placeholder="placeholder_username" placeholder="Choose a username"
+                                    required>
+                            </div>
+                            <div class="auth-form-group">
+                                <label for="signup-password" data-i18n="password">Password</label>
+                                <div class="password-wrapper">
+                                    <input type="password" id="signup-password" autocomplete="new-password"
+                                        placeholder="••••••••" required>
+                                    <button type="button" class="toggle-password" data-target="signup-password"
+                                        aria-label="Toggle password visibility">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="auth-form-group">
+                                <label for="signup-confirm" data-i18n="confirm_password">Confirm Password</label>
+                                <div class="password-wrapper">
+                                    <input type="password" id="signup-confirm" autocomplete="new-password"
+                                        placeholder="••••••••" required>
+                                    <button type="button" class="toggle-password" data-target="signup-confirm"
+                                        aria-label="Toggle password visibility">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="signup-error" class="auth-error hidden"></p>
+                            <button type="submit" id="signup-submit-btn" class="auth-submit-btn">
+                                <span data-i18n="sign_up_btn">Create Account</span>
+                                <span class="btn-spinner hidden"></span>
+                            </button>
+                        </form>
+                        <div class="auth-switch">
+                            <span data-i18n="have_account">Already have an account?</span>
+                            <button id="switch-to-login" class="auth-link" data-i18n="sign_in_link">Sign in</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 🏠 Logged-In Home (BAG-12) -->
+            <section id="page-home-loggedin" class="page-step hidden home-surface">
+                <div class="home-bg-orb"></div>
+                <div class="home-content">
+                    <!-- Welcome Hero -->
+                    <div class="home-hero">
+                        <div class="home-hero-top">
+                            <span class="home-logo-dot"></span>
+                            <span class="home-brand-label" data-i18n="brand">Arcane</span>
+                        </div>
+                        <h2 class="home-welcome-title">
+                            <span data-i18n="greeting">Hi</span>, <span id="home-user-name">there</span> 👋
+                        </h2>
+                        <p class="home-welcome-subtitle" data-i18n="home_subtitle">Here's your financial overview.</p>
+                    </div>
+
+                    <!-- Summary Mini Cards -->
+                    <div class="home-summary-row">
+                        <div class="home-summary-card income-card">
+                            <span class="home-card-label" data-i18n="total_income">Total Income</span>
+                            <span class="home-card-value" id="home-total-income">0.00</span>
+                            <span class="home-card-currency currency-tag">BDT</span>
+                        </div>
+                        <div class="home-summary-card expense-card">
+                            <span class="home-card-label" data-i18n="total_expense">Total Expense</span>
+                            <span class="home-card-value" id="home-total-expense">0.00</span>
+                            <span class="home-card-currency currency-tag">BDT</span>
+                        </div>
+                        <div class="home-summary-card balance-card">
+                            <span class="home-card-label" data-i18n="remaining">Remaining</span>
+                            <span class="home-card-value" id="home-balance">0.00</span>
+                            <span class="home-card-currency currency-tag">BDT</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="home-quick-actions">
+                        <button class="home-action-btn" data-nav-tab="income">
+                            <span class="home-action-icon">💰</span>
+                            <span data-i18n="income">Income</span>
+                        </button>
+                        <button class="home-action-btn" data-nav-tab="expense">
+                            <span class="home-action-icon">📉</span>
+                            <span data-i18n="expenses">Expenses</span>
+                        </button>
+                        <button class="home-action-btn" data-nav-tab="budget">
+                            <span class="home-action-icon">🎯</span>
+                            <span data-i18n="budgets">Budgets</span>
+                        </button>
+                        <button class="home-action-btn" data-nav-tab="analytics">
+                            <span class="home-action-icon">📊</span>
+                            <span data-i18n="analytics">Analytics</span>
+                        </button>
+                    </div>
+
+                    <!-- Decorative tagline -->
+                    <p class="home-tagline" data-i18n="data_safe">Your data is saved on this device.</p>
+                </div>
+            </section>
+
+            <!-- 2️⃣ Usage Type Selection (page-2) -->
+            <section id="page-2" class="page-step hidden onboarding-step">
+                <div class="step-content">
+                    <h2 data-i18n="onboard_context">How will you use this app?</h2>
+                    <div class="context-options">
+                        <button class="option-card selected" data-context="personal">
+                            <span class="option-title" data-i18n="personal">Personal</span>
+                        </button>
+                        <button class="option-card" data-context="business">
+                            <span class="option-title" data-i18n="business">Business</span>
+                        </button>
+                    </div>
+                    <div class="step-actions">
+                        <button class="primary-btn next-step" data-next="page-3" data-i18n="next">Next</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3️⃣ Currency Setup (page-3) -->
+            <section id="page-3" class="page-step hidden onboarding-step">
+                <div class="step-content">
+                    <h2 data-i18n="onboard_currency">Select your currency.</h2>
+                    <div class="currency-options">
+                        <button class="currency-card selected" data-currency="USD">
+                            <span class="currency-code">USD</span>
+                            <span class="currency-label" data-i18n="dollar">Dollar</span>
+                        </button>
+                        <button class="currency-card" data-currency="EUR">
+                            <span class="currency-code">EUR</span>
+                            <span class="currency-label" data-i18n="euro">Euro</span>
+                        </button>
+                        <button class="currency-card" data-currency="GBP">
+                            <span class="currency-code">GBP</span>
+                            <span class="currency-label" data-i18n="pound">Pound</span>
+                        </button>
+                        <button class="currency-card" data-currency="BDT">
+                            <span class="currency-code">BDT</span>
+                            <span class="currency-label" data-i18n="taka">Taka</span>
+                        </button>
+                    </div>
+                    <div class="step-actions">
+                        <button class="primary-btn next-step" data-next="page-4" data-i18n="next">Next</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4️⃣ Introduction/Guidance (page-4) -->
+            <section id="page-4" class="page-step hidden onboarding-step">
+                <div class="step-content">
+                    <h2 data-i18n="onboard_income_intro">Next, you will add your income.</h2>
+                    <p class="trust-signal" data-i18n="onboard_income_desc">To give you clarity, Arcane needs to
+                        understand your baseline.</p>
+                    <div class="step-actions mt-4">
+                        <button class="primary-btn finish-workflow" data-next="income-system-surface"
+                            data-i18n="next">Next</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5️⃣ System Dashboard (BAG-2 & BAG-3) -->
+            <section id="income-system-surface" class="page-step hidden system-surface">
+                <div class="system-container">
+                    <!-- Navigation Tabs -->
+                    <nav class="system-nav">
+                        <button class="nav-tab active" data-tab="income" data-i18n="income">Income</button>
+                        <button class="nav-tab" data-tab="expense" data-i18n="expenses">Expenses</button>
+                        <button class="nav-tab" data-tab="budget" data-i18n="budgets">Budgets</button>
+                        <button class="nav-tab" data-tab="analytics" data-i18n="analytics">Analytics</button>
+                    </nav>
+
+                    <!-- INCOME SECTION -->
+                    <div id="income-section">
+                        <header class="income-header">
+                            <div class="summary-card">
+                                <span class="summary-label" data-i18n="monthly_income">Monthly Income</span>
+                                <h1 id="total-income-amount">0.00 <span class="currency-tag">BDT</span></h1>
+                                <div class="month-nav-container">
+                                    <button id="prev-month" class="month-nav-btn" aria-label="Previous Month">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <polyline points="15 18 9 12 15 6"></polyline>
+                                        </svg>
+                                    </button>
+                                    <p class="summary-period" id="active-period-label" data-i18n="february_2026">
+                                        February 2026</p>
+                                    <button id="next-month" class="month-nav-btn" aria-label="Next Month">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <polyline points="9 18 15 12 9 6"></polyline>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </header>
+
+                        <!-- 2.2 Add Income Button (Middle) -->
+                        <div class="income-actions">
+                            <button id="open-add-income" class="primary-btn-premium add-btn">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span data-i18n="add_income">Add Income</span>
+                            </button>
+                        </div>
+
+                        <!-- 2.3 Income List (Bottom) -->
+                        <div class="income-list-section">
+                            <div class="section-header">
+                                <h3 data-i18n="history">History</h3>
+                            </div>
+                            <div id="income-list" class="income-list">
+                                <!-- Empty state or list items -->
+                                <div class="empty-list-msg">
+                                    <p data-i18n="no_income_msg">No income recorded for this month.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EXPENSE SECTION (Refined to 4 Zones) -->
+                    <div id="expense-section" class="hidden">
+                        <!-- 🔹 Zone 1: Monthly Summary Bar (Tripartite) -->
+                        <div id="expense-content">
+                            <header class="expense-header">
+                                <div class="summary-bar-tripartite">
+                                    <div class="summary-item">
+                                        <span class="summary-label" data-i18n="total_income">Total Income</span>
+                                        <h3 id="exp-total-income">0.00</h3>
+                                    </div>
+                                    <div class="summary-divider"></div>
+                                    <div class="summary-item">
+                                        <span class="summary-label" data-i18n="total_expense">Total Expense</span>
+                                        <h3 id="total-expense-amount">0.00</h3>
+                                    </div>
+                                    <div class="summary-divider"></div>
+                                    <div class="summary-item">
+                                        <span class="summary-label" data-i18n="remaining">Remaining</span>
+                                        <h3 id="remaining-balance">0.00</h3>
+                                    </div>
+                                </div>
+                                <p id="balance-warning" class="balance-warning hidden" data-i18n="balance_warning">You
+                                    have exceeded your income for
+                                    this month.</p>
+                            </header>
+
+                            <!-- 🔹 Zone 2: Add Expense Button -->
+                            <div class="income-actions">
+                                <button id="open-add-expense" class="primary-btn-premium add-btn"
+                                    style="background: #9CCFFF; border-color: #9CCFFF;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                    <span data-i18n="add_expense">Add Expense</span>
+                                </button>
+                            </div>
+
+                            <!-- 🔹 Zone 4: Expense List -->
+                            <div class="income-list-section">
+                                <div class="section-header">
+                                    <h3 data-i18n="history">Expense History</h3>
+                                </div>
+                                <div id="expense-list" class="income-list">
+                                    <!-- Expenses will render here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Soft Block UI -->
+                        <div id="expense-soft-block" class="soft-block hidden">
+                            <div class="soft-block-card">
+                                <div class="soft-block-icon">
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                        stroke-width="1.5">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                    </svg>
+                                </div>
+                                <h3 data-i18n="income_required_title">Income Required</h3>
+                                <p data-i18n="income_required_desc">Please add your income before tracking expenses.</p>
+                                <button class="primary-btn-premium" id="go-to-income" data-i18n="add_income_now">Add
+                                    Income Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BUDGET SECTION (BAG-4) -->
+                    <div id="budget-section" class="hidden">
+                        <header class="expense-header">
+                            <div class="summary-bar-tripartite">
+                                <div class="summary-item">
+                                    <span class="summary-label" data-i18n="monthly_income">Monthly Income</span>
+                                    <h3 id="budget-total-income">0.00</h3>
+                                </div>
+                                <div class="summary-divider"></div>
+                                <div class="summary-item">
+                                    <span class="summary-label" data-i18n="allocated">Allocated</span>
+                                    <h3 id="budget-total-allocated">0.00</h3>
+                                </div>
+                                <div class="summary-divider"></div>
+                                <div class="summary-item">
+                                    <span class="summary-label" data-i18n="remaining">Remaining</span>
+                                    <h3 id="budget-income-remaining">0.00</h3>
+                                </div>
+                            </div>
+                            <p id="allocated-warning" class="balance-warning hidden" data-i18n="budget_warning">Warning:
+                                Your total budget exceeds
+                                your monthly income.</p>
+                        </header>
+
+                        <!-- Zone 2: Add Budget Button -->
+                        <div class="income-actions">
+                            <button id="open-set-budget" class="primary-btn-premium add-btn"
+                                style="background: #9CCFFF; border-color: #9CCFFF;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span data-i18n="set_budget">Set Budget</span>
+                            </button>
+                        </div>
+
+                        <!-- Zone 4: Budget Category Grid -->
+                        <div class="section-header" style="margin-top: 1rem;">
+                            <h3 data-i18n="category_tracking">Category Tracking</h3>
+                        </div>
+
+                        <!-- Empty State Container -->
+                        <div id="budget-empty-state" class="hidden"
+                            style="text-align: center; padding: 3rem 1rem; background: #fff; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); margin-top: 1rem;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📈</div>
+                            <h4 style="color: #1a1a1a; margin-bottom: 0.5rem;" data-i18n="no_budgets_title">No budgets
+                                set for this month</h4>
+                            <p style="color: #666; font-size: 0.875rem; margin-bottom: 2rem;"
+                                data-i18n="no_budgets_desc">Take control of your
+                                spending by setting category limits.</p>
+                        </div>
+                        <div id="budget-category-list" class="budget-grid">
+                            <!-- Category budget cards will render here -->
+                        </div>
+                    </div>
+
+                    <!-- ANALYTICS SECTION (BAG-5) -->
+                    <div id="analytics-section" class="hidden">
+                        <!-- Guidance for No Income -->
+                        <div id="ana-income-guidance" class="soft-block hidden">
+                            <div class="soft-block-card" style="margin-bottom: 2rem;">
+                                <div class="soft-block-icon">
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                        stroke-width="1.5">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                    </svg>
+                                </div>
+                                <h3 data-i18n="data_insight_pending">Data Insight Pending</h3>
+                                <p data-i18n="ana_income_help">Please add your monthly income to unlock savings analysis
+                                    and smart trends.</p>
+                                <button class="primary-btn-premium" id="go-to-income-ana" data-i18n="go_to_income">Go to
+                                    Income</button>
+                            </div>
+                        </div>
+
+                        <header id="ana-summary-header" class="expense-header">
+                            <div class="summary-bar-tripartite analytics-summary-bar">
+                                <div class="summary-item">
+                                    <span class="summary-label" data-i18n="total_income">Total Income</span>
+                                    <h3 id="ana-total-income">0.00</h3>
+                                </div>
+                                <div class="summary-divider"></div>
+                                <div class="summary-item">
+                                    <span class="summary-label" data-i18n="total_expense">Total Expense</span>
+                                    <h3 id="ana-total-expense">0.00</h3>
+                                </div>
+                                <div class="summary-divider"></div>
+                                <div class="summary-item">
+                                    <span class="summary-label" data-i18n="savings">Savings</span>
+                                    <h3 id="ana-savings">0.00</h3>
+                                </div>
+                                <div class="summary-divider"></div>
+                                <div class="summary-item">
+                                    <span class="summary-label" data-i18n="savings_rate">Savings Rate</span>
+                                    <h3 id="ana-savings-rate">0%</h3>
+                                </div>
+                            </div>
+                        </header>
+
+                        <!-- Zone 2 & 3: Breakdown and Trends -->
+                        <div class="analytics-grid" style="margin-top: 2rem;">
+                            <div class="analytics-card-half">
+                                <div class="section-header">
+                                    <h3 data-i18n="expense_breakdown">Expense Breakdown</h3>
+                                </div>
+                                <div class="analytics-card chart-container-small">
+                                    <canvas id="expense-breakdown-chart"></canvas>
+                                    <div id="ana-empty-state" class="hidden" style="text-align: center; padding: 2rem;">
+                                        <p style="color: #666;" data-i18n="no_expenses_msg">No expenses recorded yet.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="analytics-card-half">
+                                <div class="section-header">
+                                    <h3 data-i18n="spending_trend">Spending Trend</h3>
+                                </div>
+                                <div class="analytics-card chart-container-small">
+                                    <canvas id="expense-trend-chart"></canvas>
+                                    <div id="trend-empty-state" class="hidden"
+                                        style="text-align: center; padding: 2rem;">
+                                        <p style="color: #666;" data-i18n="no_trend_msg">No spending data to plot.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Zone 4: Budget Performance Summary -->
+                        <div class="section-header" style="margin-top: 2.5rem;">
+                            <h3 data-i18n="budget_performance">Budget Performance</h3>
+                        </div>
+                        <div id="ana-performance-list" class="budget-grid" style="margin-top: 1rem;">
+                            <!-- Performance cards summary -->
+                        </div>
+
+                        <!-- Zone 5: Smart Insights -->
+                        <div class="section-header" style="margin-top: 2.5rem;">
+                            <h3 data-i18n="smart_insights">Smart Insights</h3>
+                        </div>
+                        <div id="ana-insights-container" class="analytics-card"
+                            style="min-height: auto; align-items: flex-start; padding: 2rem;">
+                            <ul id="ana-insights-list" style="list-style: none; width: 100%;">
+                                <!-- Dynamic insights will render here -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 3.0 Add Income Form (Overlay) -->
+                    <div id="add-income-overlay" class="form-overlay hidden">
+                        <div class="form-card fade-in-up">
+                            <header class="form-header">
+                                <h2 data-i18n="add_income">Add Income</h2>
+                                <button class="close-form" id="close-income-form">&times;</button>
+                            </header>
+                            <form id="income-form">
+                                <div class="form-group">
+                                    <label for="income-amount" data-i18n="amount">Amount</label>
+                                    <div class="input-with-currency">
+                                        <input type="number" id="income-amount"
+                                            data-i18n-placeholder="placeholder_amount" placeholder="0.00" required
+                                            step="0.01">
+                                        <span class="currency-label">BDT</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="income-source" data-i18n="source">Source</label>
+                                    <select id="income-source" required>
+                                        <option value="Salary" data-i18n="salary">Salary</option>
+                                        <option value="Freelance" data-i18n="freelance">Freelance</option>
+                                        <option value="Business" data-i18n="business">Business</option>
+                                        <option value="Other" data-i18n="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="income-date" data-i18n="date">Date</label>
+                                    <input type="date" id="income-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="income-note" data-i18n="note">Note (Optional)</label>
+                                    <textarea id="income-note" data-i18n-placeholder="placeholder_note"
+                                        placeholder="What was this for?"></textarea>
+                                </div>
+                                <p id="income-form-error" class="form-error hidden"></p>
+                                <p id="income-form-success" class="form-success hidden"></p>
+                                <div class="form-actions" style="display: flex; gap: 1rem; width: 100%;">
+                                    <button type="button" class="secondary-btn" id="cancel-income-form"
+                                        style="flex: 1; padding: 1.25rem;" data-i18n="cancel">Cancel</button>
+                                    <button type="submit" class="primary-btn-premium submit-btn"
+                                        style="flex: 1; padding: 1.25rem;" data-i18n="save_entry">Save Entry</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 4.0 Migration Prompt (Overlay) -->
+                    <div id="migration-overlay" class="form-overlay hidden">
+                        <div class="form-card fade-in-up" style="text-align: center;">
+                            <div style="margin-bottom: 2rem;">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    style="margin: 0 auto 1.5rem auto; display: block;">
+                                    <path
+                                        d="M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.2 0 4 1.8 4 4v8Z">
+                                    </path>
+                                    <polyline points="15,9 18,9 18,11"></polyline>
+                                    <path d="M6.5 5C9 5 11 7 11 9.5V17a2 2 0 0 1-2 2"></path>
+                                </svg>
+                                <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;"
+                                    data-i18n="keep_progress_title">Keep your
+                                    progress?
+                                </h2>
+                                <p style="color: var(--text-secondary); font-size: 1.125rem;"
+                                    data-i18n="keep_progress_desc">You have existing guest
+                                    income
+                                    data. Would you like to merge it into your new account, or start completely fresh?
+                                </p>
+                            </div>
+                            <div class="form-actions" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <button type="button" class="primary-btn-premium" id="btn-migrate-data"
+                                    style="width: 100%; padding: 1.25rem;" data-i18n="btn_migrate">Keep Existing
+                                    Data</button>
+                                <button type="button" class="secondary-btn" id="btn-clear-data"
+                                    style="width: 100%; padding: 1.25rem; color: #DC2626; border-color: #FECACA;"
+                                    data-i18n="btn_clear">Clear
+                                    &
+                                    Start Fresh</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6.0 Add Expense Overlay (BAG-3) -->
+                    <div id="add-expense-overlay" class="form-overlay hidden">
+                        <div class="form-card fade-in-up">
+                            <header class="form-header">
+                                <h2 data-i18n="add_expense">Add Expense</h2>
+                                <button class="close-form" id="close-expense-form">&times;</button>
+                            </header>
+                            <form id="expense-form">
+                                <div class="form-group">
+                                    <label for="expense-amount" data-i18n="amount">Amount</label>
+                                    <div class="input-with-currency">
+                                        <input type="number" id="expense-amount"
+                                            data-i18n-placeholder="placeholder_amount" placeholder="0.00" required
+                                            step="0.01">
+                                        <span class="currency-label">BDT</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="expense-category" data-i18n="category">Category</label>
+                                    <select id="expense-category" required>
+                                        <option value="Food" data-i18n="food">Food 🍔</option>
+                                        <option value="Transport" data-i18n="transport">Transport 🚗</option>
+                                        <option value="Bills" data-i18n="bills">Bills 💡</option>
+                                        <option value="Shopping" data-i18n="shopping">Shopping 🛍</option>
+                                        <option value="Others" data-i18n="others">Others ✨</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="expense-date" data-i18n="date">Date</label>
+                                    <input type="date" id="expense-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="expense-note" data-i18n="note">Note (Optional)</label>
+                                    <textarea id="expense-note" data-i18n-placeholder="placeholder_note"
+                                        placeholder="What was this for?"></textarea>
+                                </div>
+                                <p id="expense-form-error" class="form-error hidden"></p>
+                                <div class="form-actions" style="display: flex; gap: 1rem; width: 100%;">
+                                    <button type="button" class="secondary-btn" id="cancel-expense-form"
+                                        style="flex: 1; padding: 1.25rem;" data-i18n="cancel">Cancel</button>
+                                    <button type="submit" class="primary-btn-premium submit-btn"
+                                        style="flex: 1; padding: 1.25rem;" data-i18n="save_expense">Save
+                                        Expense</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 7.0 Set Budget Overlay (BAG-4) -->
+                    <div id="set-budget-overlay" class="form-overlay hidden">
+                        <div class="form-card fade-in-up">
+                            <header class="form-header">
+                                <h2 id="budget-form-title" data-i18n="set_budget_title">Set Category Budget</h2>
+                                <button class="close-form" id="close-budget-form">&times;</button>
+                            </header>
+                            <form id="budget-form">
+                                <div class="form-group">
+                                    <label for="budget-category" data-i18n="category">Category</label>
+                                    <select id="budget-category" required>
+                                        <option value="Food" data-i18n="food">Food 🍔</option>
+                                        <option value="Transport" data-i18n="transport">Transport 🚗</option>
+                                        <option value="Bills" data-i18n="bills">Bills 💡</option>
+                                        <option value="Shopping" data-i18n="shopping">Shopping 🛍</option>
+                                        <option value="Others" data-i18n="others">Others ✨</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="budget-amount" data-i18n="monthly_limit">Monthly Limit</label>
+                                    <div class="input-with-currency">
+                                        <input type="number" id="budget-amount"
+                                            data-i18n-placeholder="placeholder_amount" placeholder="0.00" required
+                                            step="0.01">
+                                        <span class="currency-label">BDT</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="budget-note" data-i18n="note">Note (Optional)</label>
+                                    <textarea id="budget-note" data-i18n-placeholder="placeholder_budget_note"
+                                        placeholder="What's this budget for?"></textarea>
+                                </div>
+                                <p id="budget-form-error" class="form-error hidden"></p>
+                                <div class="form-actions" style="display: flex; gap: 1rem; width: 100%;">
+                                    <button type="button" class="secondary-btn" id="cancel-budget-form"
+                                        style="flex: 1; padding: 1.25rem;" data-i18n="cancel">Cancel</button>
+                                    <button type="submit" class="primary-btn-premium submit-btn"
+                                        style="flex: 1; padding: 1.25rem;" data-i18n="save_budget">Save Budget</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+            </section>
+        </main>
+
+        <footer class="minimal-footer">
+            <p data-i18n="footer_text">&copy; 2026 Arcane Finance. Your data, your peace.</p>
+        </footer>
+
+        <!-- ☰ Slide-out Side Menu -->
+        <div id="side-menu-overlay" class="side-menu-overlay hidden">
+            <div class="side-menu premium-surface fade-in-left">
+                <div class="side-menu-header">
+                    <div class="user-profile-mini">
+                        <div class="profile-avatar" id="menu-avatar">A</div>
+                        <div class="profile-info">
+                            <span class="profile-name" id="menu-user-name">Arcane User</span>
+                            <span class="profile-type" id="menu-user-type">Guest session</span>
+                        </div>
+                    </div>
+                    <button id="close-side-menu" class="close-overlay">&times;</button>
+                </div>
+                <nav class="side-menu-nav">
+                    <button class="menu-item" data-action="go-home">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        <span data-i18n="home">Home</span>
+                    </button>
+                    <div class="menu-divider"></div>
+                    <button class="menu-item active" data-tab="income">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                        <span data-i18n="income">Income</span>
+                    </button>
+                    <button class="menu-item" data-tab="expense">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                        <span data-i18n="expenses">Expenses</span>
+                    </button>
+                    <button class="menu-item" data-tab="budget">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="3" y1="9" x2="21" y2="9"></line>
+                            <line x1="9" y1="21" x2="9" y2="9"></line>
+                        </svg>
+                        <span data-i18n="budgets">Budgets</span>
+                    </button>
+                    <button class="menu-item" data-tab="analytics">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M18 20V10M12 20V4M6 20v-6"></path>
+                        </svg>
+                        <span data-i18n="analytics">Analytics</span>
+                    </button>
+                </nav>
+                <div class="side-menu-footer">
+                    <button id="logout-btn" class="logout-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path>
+                        </svg>
+                        <span data-i18n="logout">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
